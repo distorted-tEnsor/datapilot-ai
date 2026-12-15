@@ -1,0 +1,66 @@
+# Local stack: PostgreSQL + DataPilot AI
+#   docker compose up -d db                      # start the database
+#   docker compose run --rm seed                 # create tables and load data/*.csv
+#   docker compose run --rm app                  # interactive chat
+#   docker compose run --rm app -q "Top 5 drivers by average rating"
+#
+# Fully offline (no API key): set LLM_PROVIDER=ollama in .env, then
+#   docker compose --profile local-llm up -d ollama
+#   docker compose exec ollama ollama pull llama3.1:8b
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${user:-postgres}
+      POSTGRES_PASSWORD: ${password:-postgres}
+      POSTGRES_DB: ${database:-postgres}
+    ports:
+      - "${port:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${user:-postgres}"]
+      interval: 5s
+      retries: 10
+
+  seed:
+    build: .
+    env_file: .env
+    environment:
+      host: db
+      port: "5432"
+    entrypoint: ["python", "feed_db.py"]
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["tools"]
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      host: db
+      port: "5432"
+      OLLAMA_BASE_URL: http://ollama:11434
+    volumes:
+      - ./data:/app/data
+    stdin_open: true
+    tty: true
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["tools"]
+
+  # Optional: free local LLM server (open-source models, no API key)
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    profiles: ["local-llm"]
+
+volumes:
+  pgdata:
+  ollama:

@@ -1,0 +1,55 @@
+# Secrets (never commit these; .env.example is the safe template)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets/
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+
+# Generated at runtime
+*.log
+logs/
+*_graph.png
+test_schema_details.txt
+data/extract/*
+!data/extract/.gitkeep
+data/transform/*
+!data/transform/.gitkeep
+
+# Local databases / dumps
+*.sqlite3
+*.db
+*.dump
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Personal Claude Code settings
+.claude/settings.local.json
